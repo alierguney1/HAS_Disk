@@ -11,7 +11,7 @@ constexpr uint8_t K_SIHIR = 0xFE, K_SURUM = 1;
 constexpr size_t K_BAS = 8, K_EN_COK = 256;  // [sihir][sürüm][boy u16][nesil u32] veri [crc32]
 static_assert(sizeof(CagriDisk) + K_BAS + 4 <= K_EN_COK, "kayit buyuk");
 
-void yuva_adi(const char* ad, int yuva, char c[16]) { snprintf(c, 16, "%s%c", ad, yuva ? 'b' : 'a'); }
+void yuva_adi(const char* ad, int yuva, char c[16]) { snprintf(c, 16, "%.13s%c", ad, yuva ? 'b' : 'a'); }
 void cagri_adi(int i, char c[16]) { snprintf(c, 16, "c%02u", static_cast<unsigned>(i)); }
 
 }  // namespace
