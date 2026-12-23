@@ -161,6 +161,14 @@ kur(){
   install -d -m 755 "$APP"
   install -m 644 "$REPO/fener/kutu/fener.py" "$APP/fener.py"
   install -d -m 700 "$KEYDIR"
+  # Kayıtlar gitmişse fener numaraları 1'den başlar. Eski anahtarla aynı numara iki kez kullanılırsa telsiz
+  # şifrelemesi zayıflar: yeni anahtar üret (o kayıtlarla eşlenmiş fenerler zaten yeniden eşlenmeli).
+  # Without the database, fener numbers restart at 1. Reusing a number under the old key would weaken the
+  # radio encryption, so make a new key (feners paired from that database need pairing again anyway).
+  if [ -f "$KEYDIR/anahtar" ] && [ ! -f "$STATE/fener.db" ] && [ ! -f /var/lib/private/has-fener/fener.db ]; then
+    rm -f "$KEYDIR/anahtar"
+    echo "Kayıtlar yok, ağ anahtarı yenileniyor: bütün fenerleri yeniden eşle / no database, new network key: pair all feners again"
+  fi
   python3 -I -X utf8 "$APP/fener.py" anahtar   # yalnız root okur / readable by root only
 
   # Sürücü açılışta yüklü olmalı, yoksa fener sonradan takılınca systemd'nin aygıt izni işlemez.
