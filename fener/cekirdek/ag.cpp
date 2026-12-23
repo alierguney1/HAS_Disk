@@ -143,6 +143,7 @@ void Motor::kutu_duyuldu() {
   kutu_duyuldu_mu = true, kutu_son = t;
   fener_k = 0;
   fener_izin = std::min<uint64_t>(fener_izin, t + arasi(2000, 8000));
+  if (nabiz_k) nabiz_k = 0, nabiz_vade = t + arasi(720000, 1080000);
   if (!sessizdi) return;
   for (auto& c : cagri)
     if (c.dolu && !c.d.onayli && c.vade > t + 20000) c.vade = t + arasi(1000, 20000), c.deneme = 1;
@@ -189,7 +190,7 @@ void Motor::merkez_birak() {
   for (auto& c : cagri)
     if (!c.d.onayli) c.vade = simdi() + arasi(1000, 5000), c.deneme = 0;
   for (auto& y : nabiz_yanit) y.hedef = 0;
-  nabiz_vade = simdi() + arasi(20000, 60000);
+  nabiz_k = 0, nabiz_vade = simdi() + arasi(20000, 60000);
 }
 
 void Motor::durum_uygula(CagriKayit& c, uint8_t asama, const char* mesaj, uint8_t surum) {
@@ -469,7 +470,10 @@ void Motor::ag_adim() {
       aktarim[en.i].dolu = false;
       break;
     case Is::NABIZ:
-      nabiz_vade = son + arasi(720000, 1080000);  // 15 dk ±%20
+      // Yanıtsız nabız 1, 2, 4, 8 dk sonra yinelenir: tek kayıp paket telefona 15 dk "kutu yok" dedirtmesin
+      // Unanswered heartbeats repeat sooner, so one lost packet does not show "no box" for 15 minutes
+      nabiz_vade = son + (nabiz_k < 4 ? oynat(60000u << nabiz_k) : arasi(720000, 1080000));  // sonra 15 dk ±%20
+      if (nabiz_k < 4) nabiz_k++;
       break;
     case Is::DUYURU:
       duyuru_tx = t;

@@ -2,6 +2,8 @@
 
 **[Türkçe](#türkçe) · [English](#english)**
 
+![Telefon sayfası ve Kriz Masası, benzetimden / phone page and crisis board, from the simulation](ekran.png)
+
 ## Türkçe
 
 HAS Fener, kutunun Wi-Fi'ının yetişmediği yerlere konan küçük, pilli bir cihazdır. Şebeke çökse de sıradan bir telefon ona bağlanıp yardım isteyebilir. Uygulama, hesap, SIM ya da internet gerekmez.
@@ -59,7 +61,7 @@ Eşleme, fenere ağın şifreleme anahtarını yazar. Eşlenmemiş fener çağr�
 ### Sınırlar
 
 - **Yavaş ve dar bir hat.** Sesli görüşme ya da fotoğraf yok. Bir fener aynı anda en çok 32 çağrı saklar.
-- **Benzetimde** 10 fener ve 40 çağrıyla bütün çağrılar ulaştı (yarısı 3 saniyede, %90'ı 18 saniyede). 30 fener ve 200 çağrıda da hepsi ulaştı ama ortanca süre 5 dakikaya çıktı. Çok zor arazide tek aktarıcı ölünce çağrıların dörtte üçü ulaşamadı. Bu yüzden aralarda yedek fener bırak. Sayılar varsayılan bir yayılım modelinden gelir, ölçüm değildir.
+- **Benzetimde** 10 fener ve 40 çağrıyla bütün çağrılar ulaştı (yarısı 3 saniyede, %90'ı 20 saniyeden kısa sürede). 30 fener ve 200 çağrıda da hepsi ulaştı ama ortanca süre 5 dakikaya çıktı. Çok zor arazide tek aktarıcı ölünce çağrıların dörtte üçü ulaşamadı. Bu yüzden aralarda yedek fener bırak. Sayılar varsayılan bir yayılım modelinden gelir, ölçüm değildir.
 - **Pil:** kart Wi-Fi ağı yayınlarken üreticinin verisine göre ~150 mA çeker. 3000 mAh pil kabaca 15–20 saat eder; ölçülmedi.
 - **Ağ herkese açık:** afette şifre sorulmasın diye. Yani biri asılsız çağrı da gönderebilir. Telefon başına yeni çağrı 10 dakikada 4 ile sınırlıdır, ama son kararı görevli verir.
 - **Gizlilik:** fenerler arası telsiz şifrelidir (AES-128-CCM). Telefonla fener arasındaki Wi-Fi şifresizdir. Bir fener çalınırsa içindeki ağ anahtarı okunabilir; o zaman `sudo ./scripts/fener.sh kaldir`, sonra yazdırdığı `rm` komutu, `kur` ve bütün fenerleri yeniden `ekle`.
@@ -136,7 +138,7 @@ Pairing stores the network's encryption key on the fener. An unpaired fener acce
 ### Limits
 
 - **A slow, narrow link.** No voice or photos. Each fener keeps at most 32 calls.
-- **In simulation** with 10 feners and 40 calls every call arrived (half within 3 seconds, 90% within 18). With 30 feners and 200 calls all arrived too, but the median rose to 5 minutes. In very hard terrain, losing the relay left three quarters of the calls undelivered, so leave spare feners in between. These numbers come from an assumed propagation model, not measurements.
+- **In simulation** with 10 feners and 40 calls every call arrived (half within 3 seconds, 90% within 20). With 30 feners and 200 calls all arrived too, but the median rose to 5 minutes. In very hard terrain, losing the relay left three quarters of the calls undelivered, so leave spare feners in between. These numbers come from an assumed propagation model, not measurements.
 - **Battery:** the maker lists about 150 mA while the board runs a Wi-Fi access point. A 3000 mAh cell gives very roughly 15–20 hours; not measured.
 - **The network is open** so nobody is asked for a password in a disaster. That also means false calls are possible. New calls are limited to 4 per phone per 10 minutes, but the operator makes the final judgement.
 - **Privacy:** radio between feners is encrypted (AES-128-CCM). Wi-Fi between phone and fener is not. The network key can be read from a stolen fener; if that happens run `sudo ./scripts/fener.sh kaldir`, the `rm` command it prints, `kur`, and `ekle` every fener again.

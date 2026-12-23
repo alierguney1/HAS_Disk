@@ -773,6 +773,27 @@ static void tikaniklik() {
   printf("  32 çağrı, kutu döndükten %.0f sn sonra hepsi kutuda\n", (z.h.t - bas) / 1000.0);
 }
 
+// İlk nabız yolda kaybolursa fener 15 dk "kutu yok" demesin; düzenli hâlde nabız seyrek kalsın
+static void kayip_nabiz() {
+  Zincir z(2);
+  Kutu k(z.h, z[0]);
+  z.h.kayip = 1;
+  sur(z.h, 65000, &k);  // ilk nabız 20-60. saniyede gitti ve kayboldu
+  DENE(z[1].yayinlar.size() == 1);
+  z.h.kayip = 0;
+  sur(z.h, 90000, &k);
+  DENE(J(z[1].c->http("GET", "/api/durum", "", TEL).json).sayi("kutu") == 1);
+  size_t once = z[1].yayinlar.size();
+  sur(z.h, 3 * 3600000, &k, 100);
+  size_t n = z[1].yayinlar.size() - once;
+  DENE(n >= 9 && n <= 16);  // 15 dk ±%20
+  k.acik = false;           // kutu saatlerce kapalı: yine seyrek (kendi nabzı + komşununkini aktarma)
+  sur(z.h, 3600000, &k, 100);
+  once = z[1].yayinlar.size();
+  sur(z.h, 3 * 3600000, &k, 100);
+  DENE(z[1].yayinlar.size() - once <= 32);
+}
+
 int main() {
   struct {
     const char* ad;
@@ -792,7 +813,8 @@ int main() {
                  {"güç kesme", guc_kesme},
                  {"sıra taşması", nonce_ve_sira_tasmasi},
                  {"görev döngüsü", gorev_dongusu},
-                 {"tıkanıklık", tikaniklik}};
+                 {"tıkanıklık", tikaniklik},
+                 {"kayıp nabız", kayip_nabiz}};
   for (auto& t : testler) {
     int once = hatalar;
     printf("%s\n", t.ad);

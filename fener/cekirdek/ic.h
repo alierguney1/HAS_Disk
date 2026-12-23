@@ -161,6 +161,7 @@ struct Motor {  // Cekirdek::Ic (özel iç sınıf yardımcılara görünmez, o 
   Pencere pencere[KAYNAK_EN_COK];
   OnayBekleyen onaylar[ONAY_EN_COK];
   uint64_t nabiz_vade = 0;
+  uint8_t nabiz_k = 0;  // yanıtsız nabız sayısı / unanswered heartbeats
   bool kutu_duyuldu_mu = false;
   uint64_t kutu_son = 0;
   uint64_t kullanim = 0;  // LRU sayacı
