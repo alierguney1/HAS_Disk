@@ -17,7 +17,7 @@ usage(){
 die(){ printf '!! %s\n' "$*" >&2; exit 1; }
 
 if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi
-case "${1:-}" in -h|--help) usage; exit 0;; esac
+case "${1:-}" in -h|--help) usage; exit 0;; -*) usage >&2; exit 2;; esac
 out="${1:-$HOME/HAS-kart.html}"
 [[ "$out" = /* ]] || out="$PWD/$out"
 [ ! -d "$out" ] || die "Çıktı bir klasör olamaz / output must not be a directory: $out"
@@ -111,7 +111,7 @@ EOF
 
 if [ -t 1 ]; then
   echo "Telefonla okut, ağa bağlan / scan to join the Wi-Fi:"
-  printf '%s' "$payload" | qrencode -t ANSIUTF8 -l M -m 2 -o -
+  printf '%s' "$payload" | qrencode -t ANSIUTF8 -l M -m 2 -o - || true
 fi
 printf '>> Kart hazır / card ready: %s\n' "$out"
 printf '   Bilgisayarına kopyala ve yazdır / copy to your computer and print:\n'
