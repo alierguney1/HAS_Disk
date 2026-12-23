@@ -112,6 +112,7 @@
   <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a></div>
   <div class="small" style="margin:0 2px 6px" id="now"></div>
   <table class="forumline" id="disk" hidden><tr><th>Disk ve güç uyarısı</th></tr></table>
+  <table class="forumline" id="posta" hidden><tr><td class="row1"><a href="/home/posta.html" class="fname" style="display:block;padding:13px 0">Ayaklı Posta: mektup bırak, mektup ara</a><div id="posta-not" aria-live="polite"></div></td></tr></table>
 
   <div class="scroll">
   <table class="forumline" id="forums">
@@ -290,6 +291,19 @@ fetch("/home/disk.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).t
   const box = document.getElementById("disk");
   for (const w of d.warnings) box.insertRow().insertCell().textContent = w;
   box.hidden = false;
+}).catch(() => {});
+
+/* Ayaklı Posta kuruluysa satırı göster ve mektupları eşitle / only when the optional mail module is installed */
+fetch("/posta/api/durum", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  document.getElementById("posta").hidden = false;
+  const s = document.createElement("script");
+  s.src = "/home/posta.js";
+  s.onload = () => Posta.esitle().then(r => {
+    if (r.verilen || r.alinan) document.getElementById("posta-not").textContent =
+      `${r.verilen} mektup teslim edildi, ${r.alinan} mektup telefonuna alındı.`;
+  }).catch(() => {});
+  document.head.appendChild(s);
 }).catch(() => {});
 
 loadBooks().then(render);

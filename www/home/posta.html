@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAS_PrepperDisk :: Ayaklı Posta</title>
+<style>
+  body{margin:0;background:#E5E5E5;color:#000;font-family:Verdana,Tahoma,Arial,sans-serif;font-size:12px}
+  a{color:#006699;text-decoration:none}
+  a:hover{color:#DD6900;text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:10px}
+  /* uzun kelimeler telefonda taşmasın / long words must not overflow on phones */
+  .bodyline{background:#fff;border:1px solid #98AAB1;padding:8px;
+    overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
+  .logo{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:26px;font-weight:bold;color:#006699;letter-spacing:-1px;
+    text-shadow:1px 1px 0 #C7D0D7;padding:4px}
+  .logo span{color:#DD6900}
+  .crumb{font-weight:bold;font-size:12px;margin:8px 2px}
+  table.forumline{width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid #006699;background:#fff;margin-bottom:10px}
+  .forumline td{padding:6px 8px;border:1px solid #fff}
+  td.cat{background:linear-gradient(#EEF2F5,#C7D0D7);height:22px;font-weight:bold;font-size:13px;letter-spacing:1px}
+  h1,h2{font:inherit;margin:0}
+  td.row1{background:#EFEFEF;line-height:1.6}
+  td.row1 ul{margin:0;padding-left:20px}
+  td.row1 p{margin:0 0 6px}
+  .alarm td{background:#B00000;color:#fff;font-size:14px;font-weight:bold;text-align:center;padding:10px}
+  .uyari td{background:#FFF3D6;border:2px solid #DD6900;font-weight:bold;line-height:1.6}
+  .copy{text-align:center;font-size:10px;color:#444;margin:12px 0 4px;line-height:1.6}
+
+  label{display:block;font-weight:bold;margin-top:6px}
+  input[type=text],input[type=search],textarea{box-sizing:border-box;width:100%;max-width:520px;
+    font-family:Verdana,sans-serif;font-size:12px;border:1px solid #7F9DB9;border-radius:0;padding:4px;background:#fff;color:#000}
+  input[type=search]{-webkit-appearance:none}
+  textarea{display:block;resize:vertical}
+  .btn{font-family:Verdana,sans-serif;font-size:11px;font-weight:bold;background:#FAFAFA;color:#000;border:1px solid #000;
+    padding:3px 10px;margin:8px 6px 0 0;cursor:pointer}
+  .btn:hover{background:#FFF3D6}
+  .btn:disabled{color:#777;border-color:#999;cursor:default;background:#EEE}
+  .buyuk{display:block;width:100%;max-width:520px;font-size:14px;padding:10px}
+  .kucuk{font-size:10px;color:#444}
+  .durum{font-weight:bold;margin-top:6px}
+  .durum:empty{margin:0}
+  .hata{color:#B00000}
+  .mektup{background:#fff;border:1px solid #98AAB1;padding:6px 8px;margin-top:8px}
+  .mektup .metin{white-space:pre-wrap;margin:4px 0;font-size:13px}
+  .mektup .mektup{background:#DEE3E7;margin-left:10px}
+  [hidden]{display:none !important}
+
+  /* Telefonda okunur yazı ve parmakla basılabilir düğmeler / readable text and tappable buttons on phones */
+  @media (max-width:640px){
+    body{font-size:14px}
+    .wrap{padding:4px}
+    .bodyline{padding:4px}
+    .logo{font-size:22px}
+    .crumb{font-size:14px}
+    td.cat{font-size:14px}
+    .kucuk,.copy{font-size:12px}
+    input[type=text],input[type=search],textarea{font-size:16px;padding:8px;min-height:44px}
+    .btn{font-size:16px;min-height:44px;padding:8px 14px}
+    .mektup .metin{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bodyline">
+  <div class="logo">HAS_<span>Prepper</span>Disk</div>
+  <div class="crumb"><a href="/home">HAS_PrepperDisk Ana Sayfa</a> &raquo; Ayaklı Posta</div>
+
+  <table class="forumline alarm"><tr><td>Hayati tehlike varsa ve telefon çalışıyorsa: 112</td></tr></table>
+
+  <table class="forumline">
+    <tr><td class="cat"><h1>Ayaklı Posta</h1></td></tr>
+    <tr><td class="row1">
+      <p>İnternet ve telefon yokken mahalleden mahalleye mektup. Mektubunu bu kutuya bırakırsın; başka bir kutuya
+      yürüyen birinin telefonu onu oraya taşır. Mektuplar açık kartpostaldır: herkes okuyabilir.</p>
+      <div class="kucuk" id="kutu-adi"></div>
+    </td></tr>
+  </table>
+
+  <noscript><table class="forumline uyari"><tr><td>Ayaklı Posta için tarayıcında JavaScript açık olmalı.</td></tr></table></noscript>
+
+  <table class="forumline uyari" id="kutu-yok" hidden><tr><td role="alert">Bu kutuda Ayaklı Posta şu an çalışmıyor.
+    Wi-Fi bağlantını kontrol edip sayfayı yenile.</td></tr></table>
+
+  <table class="forumline uyari" id="saklayamaz" hidden><tr><td role="alert">Telefonun bu pencereden mektup taşıyamıyor
+    (gizli sekme, Wi-Fi giriş penceresi ya da dolu hafıza). Mektup yazıp arayabilirsin, ama pencere kapanınca
+    yazdığını buradan geri alamazsın. Taşımak için normal tarayıcında şu adresi aç:
+    <b>http://box.lan/home/posta.html</b></td></tr></table>
+
+  <table class="forumline">
+    <tr><td class="cat"><h2>Sana mektup var mı?</h2></td></tr>
+    <tr><td class="row1">
+      <form id="ara-form">
+        <label for="q">Adın ya da soyadın</label>
+        <input type="search" id="q" required maxlength="60" autocomplete="off">
+        <button type="submit" class="btn">Ara</button>
+      </form>
+      <div class="durum" id="ara-durum" aria-live="polite"></div>
+      <div id="sonuclar"></div>
+    </td></tr>
+  </table>
+
+  <table class="forumline" id="birak">
+    <tr><td class="cat"><h2>Mektup bırak</h2></td></tr>
+    <tr><td class="row1">
+      <div id="yanit-bilgi" hidden>
+        <b id="yanit-metni"></b>
+        <button type="button" class="btn" id="yanit-iptal">Yanıtı iptal et</button>
+      </div>
+      <form id="yaz-form">
+        <label for="kime">Kime</label>
+        <input type="text" id="kime" required maxlength="60" autocomplete="off" placeholder="Adı soyadı">
+        <label for="kimden">Kimden</label>
+        <input type="text" id="kimden" required maxlength="60" placeholder="Senin adın">
+        <label for="yer">Nerede? (mahalle ya da yer, boş kalabilir)</label>
+        <input type="text" id="yer" maxlength="60" autocomplete="off">
+        <label for="metin">Mektup</label>
+        <textarea id="metin" rows="5" required maxlength="500" aria-describedby="kalan"></textarea>
+        <div class="kucuk" id="kalan">500 karakter kaldı</div>
+        <button type="submit" class="btn" id="yaz-btn">Mektubu bırak</button>
+      </form>
+      <div class="durum" id="yaz-durum" aria-live="polite"></div>
+    </td></tr>
+  </table>
+
+  <table class="forumline">
+    <tr><td class="cat"><h2>Mektuplarım</h2></td></tr>
+    <tr><td class="row1">
+      <div class="kucuk">Bu telefondan yazdığın mektuplar ve onlara gelen yanıtlar.</div>
+      <div class="durum" id="benim-durum" aria-live="polite"></div>
+      <div id="benim"></div>
+    </td></tr>
+  </table>
+
+  <table class="forumline">
+    <tr><td class="cat"><h2>Kurye ol</h2></td></tr>
+    <tr><td class="row1">
+      <p>Kurye olursan telefonun bu kutudaki mektupları da alır. Başka bir HAS kutusunun Wi-Fi ağına bağlanınca
+      <b>ana sayfayı bir kez aç</b> (zaten açıksa yenile): mektuplar teslim edilir. Hep aynı adresi kullan:
+      <b>http://box.lan</b></p>
+      <p class="kucuk">Kurye kapalıyken telefonun yalnızca senin yazdıklarını taşır. Kapatınca başkalarının mektupları
+      telefonundan silinir.</p>
+      <button type="button" class="btn buyuk" id="kurye-btn">Kurye ol</button>
+      <p id="sayilar"></p>
+      <div class="durum" id="esit-durum" aria-live="polite"></div>
+    </td></tr>
+  </table>
+
+  <table class="forumline">
+    <tr><td class="cat"><h2>Bilmen gerekenler</h2></td></tr>
+    <tr><td class="row1"><ul>
+      <li>Mektup açık kartpostaldır: kutuya bağlanan herkes okuyabilir.</li>
+      <li>Kimlik numarası, telefon numarası ya da açık adres yazma.</li>
+      <li>Gönderen adları doğrulanmaz; herkes istediği adı yazabilir.</li>
+      <li>Teslim garantisi yok. Acil bir iş için buna güvenme.</li>
+      <li>Mektuplar 30 gün sonra silinir.</li>
+      <li>Gizli sekmede mektup taşıyamazsın.</li>
+      <li>iPhone’da Safari, tarayıcıyı 7 gün kullanıp bu sürede hiçbir kutu sayfasını açmazsan telefondaki mektupları silebilir.</li>
+    </ul></td></tr>
+  </table>
+
+  <div class="copy">HAS_PrepperDisk &middot; Bu sayfa internet bağlantısı olmadan çalışır.</div>
+</div></div>
+
+<script src="/home/posta.js"></script>
+<script>
+/* Mektuplar yabancılardan gelir: yalnızca textContent kullanılır / letters are untrusted: textContent only */
+const $ = id => document.getElementById(id);
+let yanit = "";          // yanıtlanan mektubun kimliği
+let yanitlar = [];       // kendi mektuplarımıza gelenler
+let aramaNo = 0;
+
+function el(tag, sinif, yazi) {
+  const e = document.createElement(tag);
+  if (sinif) e.className = sinif;
+  if (yazi !== undefined) e.textContent = yazi;
+  return e;
+}
+
+function yaz(id, yazi, hata) {
+  const e = $(id);
+  e.textContent = yazi;
+  e.classList.toggle("hata", !!hata);
+}
+
+function kart(m) {
+  const k = el("div", "mektup");
+  const kim = el("div");
+  kim.append("Kimden: ", el("b", "", m.kimden), " · Kime: ", el("b", "", m.kime));
+  const tarih = new Date(m.tarih * 1000).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  const bilgi = [m.yer && "Yer: " + m.yer, "Tarih: " + tarih, m.kutu && "Çıkış kutusu: " + m.kutu];
+  k.append(kim, el("div", "kucuk", bilgi.filter(Boolean).join(" · ")), el("div", "metin", m.metin));
+  return k;
+}
+
+function dugme(yazi, tikla) {
+  const b = el("button", "btn", yazi);
+  b.type = "button";
+  b.addEventListener("click", () => tikla(b));
+  return b;
+}
+
+function yanitlaDugmesi(m) {
+  return dugme("Yanıtla", () => {
+    yanit = m.kimlik;
+    $("kime").value = m.kimden;
+    $("kimden").value = m.kime;
+    $("yer").value = m.kutu;
+    yaz("yanit-metni", "“" + m.kimden + "” adlı kişinin mektubuna yanıt yazıyorsun.");
+    $("yanit-bilgi").hidden = false;
+    yaz("yaz-durum", "");
+    $("birak").scrollIntoView();
+    $("metin").focus({ preventScroll: true });
+  });
+}
+
+function yanitiBirak() {
+  yanit = "";
+  $("yanit-bilgi").hidden = true;
+}
+
+function sayilariCiz() {
+  const d = Posta.yukle(), kalici = Posta.kalici();
+  $("saklayamaz").hidden = kalici;
+  const b = $("kurye-btn");
+  b.textContent = d.kurye ? "Kuryelik açık — kapatmak için bas" : "Kurye ol";
+  b.setAttribute("aria-pressed", d.kurye);
+  b.disabled = !kalici && !d.kurye;
+  $("sayilar").textContent = "Telefonundaki mektup: " + (d.benim.length + d.tasinan.length) +
+    " (senin: " + d.benim.length + ") · Uğradığın kutu: " + Object.keys(d.kutular).length +
+    " · Teslim ettiğin: " + d.teslim;
+}
+
+function benimCiz() {
+  const d = Posta.yukle(), kap = $("benim");
+  kap.textContent = "";
+  if (!d.benim.length) kap.append(el("div", "", "Henüz bu telefondan mektup bırakmadın."));
+  for (const { mektup: m } of d.benim.slice().sort((a, z) => z.mektup.tarih - a.mektup.tarih)) {
+    const k = kart(m);
+    let emin = false;
+    k.append(dugme("Geri al", b => {
+      if (!emin) { emin = true; b.textContent = "Emin misin? Silmek için tekrar bas"; return; }
+      geriAl(m.kimlik);
+    }));
+    for (const y of yanitlar.filter(y => y.yanit === m.kimlik)) {
+      const yk = kart(y);
+      yk.prepend(el("b", "", "Yanıt"));
+      yk.append(yanitlaDugmesi(y));
+      k.append(yk);
+    }
+    kap.append(k);
+  }
+}
+
+function ciz() { sayilariCiz(); benimCiz(); }
+
+async function geriAl(kimlik) {
+  const is = Posta.geriAl(kimlik);
+  ciz();
+  try {
+    await is;
+    yaz("benim-durum", "Mektup geri alındı. Başka kutulara gitmiş kopyalar, silme haberi oraya ulaşınca silinir.");
+  } catch (e) {
+    yaz("benim-durum", "Telefonundan silindi; bu kutuya haber verilemedi, sonra tekrar denenecek. " + e.message, true);
+  }
+}
+
+async function yanitlariGetir() {
+  const ids = Posta.yukle().benim.map(b => b.mektup.kimlik);
+  try {
+    let gelen = [];
+    for (let i = 0; i < ids.length; i += 100)
+      gelen = gelen.concat((await Posta.istek("yanitlar", { kimlikler: ids.slice(i, i + 100) })).mektuplar);
+    yanitlar = gelen;
+    benimCiz();
+  } catch (e) { yaz("benim-durum", "Yanıtlar alınamadı. " + e.message, true); }
+}
+
+async function esitle() {
+  yaz("esit-durum", "Kutuyla eşitleniyor…");
+  try {
+    const s = await Posta.esitle();
+    yaz("esit-durum", "Son eşitleme (" + s.ad + "): " + s.verilen + " mektup teslim edildi, " + s.alinan + " mektup alındı.");
+  } catch (e) { yaz("esit-durum", "Eşitleme olmadı. " + e.message, true); }
+  ciz();
+}
+
+$("ara-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("q").value.trim(), no = ++aramaNo;
+  $("sonuclar").textContent = "";
+  if (q.length < 2) return yaz("ara-durum", "En az 2 harf yaz.", true);
+  yaz("ara-durum", "Aranıyor…");
+  try {
+    const c = await Posta.istek("ara?q=" + encodeURIComponent(q));
+    if (no !== aramaNo) return; // daha yeni bir arama var
+    for (const m of c.mektuplar) {
+      const k = kart(m);
+      k.append(yanitlaDugmesi(m));
+      $("sonuclar").append(k);
+    }
+    yaz("ara-durum", !c.toplam ? "Bu kutuda bu adla mektup yok. Mektuplar yürüyerek gelir; sonra yine bak."
+      : c.toplam + " mektup bulundu" + (c.toplam > c.mektuplar.length ? ", en yeni " + c.mektuplar.length + " tanesi gösteriliyor." : "."));
+  } catch (err) { if (no === aramaNo) yaz("ara-durum", err.message, true); }
+});
+
+function kalanCiz() { $("kalan").textContent = (500 - $("metin").value.length) + " karakter kaldı"; }
+$("metin").addEventListener("input", kalanCiz);
+
+$("yanit-iptal").addEventListener("click", () => { yanitiBirak(); $("kime").focus(); });
+
+$("yaz-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const giden = { kime: $("kime").value, kimden: $("kimden").value, yer: $("yer").value, metin: $("metin").value,
+    yanit, tarih: Math.floor(Date.now() / 1000) };
+  $("yaz-btn").disabled = true;
+  yaz("yaz-durum", "Gönderiliyor…");
+  try {
+    const c = await Posta.istek("yaz", giden);
+    Posta.ekle(c.mektup, c.anahtar);
+    // Beklerken yazılanı silme / keep anything typed while waiting
+    for (const a of ["kime", "yer", "metin"]) if ($(a).value === giden[a]) $(a).value = "";
+    if (yanit === giden.yanit) yanitiBirak();
+    kalanCiz();
+    yaz("yaz-durum", "Mektubun bu kutuya bırakıldı. Aşağıda “Mektuplarım” bölümünde görebilirsin.");
+    ciz();
+    yanitlariGetir();
+  } catch (err) { yaz("yaz-durum", err.message, true); }
+  $("yaz-btn").disabled = false;
+});
+
+$("kurye-btn").addEventListener("click", () => {
+  const acik = !Posta.yukle().kurye;
+  Posta.kurye(acik);
+  ciz();
+  if (acik) esitle().then(yanitlariGetir);
+  else yaz("esit-durum", "Kuryelik kapandı, başkalarının mektupları telefonundan silindi.");
+});
+
+window.addEventListener("storage", ciz); // başka sekmede değişti
+ciz();
+Posta.istek("durum").then(d => { $("kutu-adi").textContent = "Bu kutu: " + d.ad + " · Kutudaki mektup: " + d.mektup; })
+  .catch(() => { $("kutu-yok").hidden = false; });
+esitle().then(yanitlariGetir);
+</script>
+</body>
+</html>
