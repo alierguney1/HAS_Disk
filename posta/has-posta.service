@@ -1,0 +1,45 @@
+[Unit]
+Description=HAS_PrepperDisk: Ayaklı Posta / Walking Mail
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/has-posta/posta.py sun
+EnvironmentFile=-/etc/default/has-posta
+Restart=on-failure
+RestartSec=5
+
+# Geçici kullanıcı; yalnızca kendi klasörüne yazar / throwaway user, writes only to its own directory
+DynamicUser=yes
+StateDirectory=has-posta
+StateDirectoryMode=0700
+UMask=0077
+
+# Yalnızca nginx ile, yalnızca localhost / talks only to nginx, only over localhost
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=192M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

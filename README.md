@@ -123,6 +123,40 @@ After a verified download, `download-content.sh` keeps the publisher's matching 
 
 The script skips `.part` files. It exits with `0` if every archive passes, `1` if a check fails, or `2` if the check cannot start, for example when there are no complete ZIM files.
 
+### Walking Mail: letters carried by phones
+
+When the internet and the phone network are down, neighbourhoods can still write to each other. A person leaves a short letter on their box; the phone of someone walking to another neighbourhood carries it and drops it on the box there. No app, radio or extra hardware. The pages are in Turkish.
+
+It works because every box has the same address, `http://box.lan`. To the browser they are all one website, so what the page stores on a phone at one box it can read at the next.
+
+An example with two boxes:
+
+1. In Cumhuriyet, Ayşe opens **http://box.lan/home/posta.html** and leaves a letter for Mehmet Demir.
+2. Ali, who is about to walk to Sahil, taps **Kurye ol** ("be a courier") on the same page. Ali's phone takes a copy of the box's letters.
+3. In Sahil, Ali joins that box's Wi-Fi and opens **http://box.lan/home** once. The letters are delivered.
+4. Mehmet searches for their own name on the Sahil box, reads the letter and replies. The reply travels back with the next courier.
+
+It is optional and nothing changes on a box until you install it (Internet-in-a-Box must already be installed). Run the same command again after updating the repo.
+
+```bash
+sudo ./scripts/posta.sh kur "Cumhuriyet Mahallesi"   # install or update; the name is shown on letters
+sudo ./scripts/posta.sh liste            # list letters; "liste ayse" searches by name
+sudo ./scripts/posta.sh sil <id>         # delete one letter and block it on this box
+sudo ./scripts/posta.sh temizle          # delete and block all letters
+sudo ./scripts/posta.sh kapat            # switch off ("ac" switches it back on)
+sudo ./scripts/posta.sh kaldir           # uninstall; stored letters are kept
+```
+
+Know the limits before relying on it:
+
+- **Letters are open postcards.** Anyone connected to a box, or carrying the letter, can read them. Don't write ID numbers, phone numbers or exact addresses.
+- **Nobody's identity is verified.** Anyone can sign any name.
+- **There is no delivery guarantee.** A letter moves only if a phone carries it, and is deleted 30 days after it was written. Don't use it for emergencies.
+- **Letters travel only between two or more boxes.** With a single box it still works as a local mailbox.
+- **A courier has to open the home page in a normal browser.** The Wi-Fi sign-in pop-up (captive portal) and private tabs can't keep letters. iPhone Safari may erase them if the browser is used for 7 days without opening a box page.
+- **The box's hostname must stay `box`**, so its address stays `box.lan`.
+- Tip: give neighbouring boxes the same Wi-Fi name and password, and phones join them automatically.
+
 ### Repo layout
 
 ```
@@ -133,10 +167,13 @@ scripts/install-homepage.sh  installs the custom homepage
 scripts/status.sh          health check: disk, services, hotspot, content, power
 scripts/verify-content.sh  offline ZIM checksum check
 scripts/disk-health.sh     disk and power health check (saglik/: its systemd timer)
+scripts/posta.sh           installs and manages Walking Mail (posta/: service and its nginx config)
+tests/                     Walking Mail unit tests
 config/iiab-overrides.yml  Internet-in-a-Box settings
 config/content.conf        list of content to download
 www/home/index.html        homepage
 www/home/acil.html         emergency page (Turkish, sourced from AFAD and EPA)
+www/home/posta.html        Walking Mail page (posta.js: letters on the phone)
 ```
 
 ### Troubleshooting
@@ -276,6 +313,40 @@ Hemen kontrol: `sudo ./scripts/disk-health.sh`. Bazı USB adaptörlerinin arkas�
 
 Betik `.part` dosyalarını atlar. Tüm arşivler geçerse `0`, bir kontrol başarısız olursa `1`, kontrol başlayamazsa `2` döner. Örneğin klasörde tamamlanmış ZIM yoksa sonuç `2` olur.
 
+### Ayaklı Posta: telefonların taşıdığı mektuplar
+
+İnternet ve telefon şebekesi yokken mahalleler yine de yazışabilir. Biri kendi kutusuna kısa bir mektup bırakır; başka mahalleye yürüyen birinin telefonu mektubu taşır ve oradaki kutuya bırakır. Uygulama, telsiz ya da ek donanım gerekmez.
+
+Çalışmasının nedeni bütün kutuların aynı adreste olmasıdır: `http://box.lan`. Tarayıcı hepsini tek bir site sayar, bu yüzden sayfanın bir kutudayken telefona yazdığını sonraki kutuda okuyabilir.
+
+İki kutulu bir örnek:
+
+1. Cumhuriyet'te Ayşe **http://box.lan/home/posta.html** adresini açar ve Mehmet Demir'e bir mektup bırakır.
+2. Sahil'e yürüyecek olan Ali aynı sayfada **Kurye ol** düğmesine basar. Ali'nin telefonu kutudaki mektupların bir kopyasını alır.
+3. Ali Sahil'de oradaki kutunun Wi-Fi ağına bağlanır ve **http://box.lan/home** adresini bir kez açar. Mektuplar teslim edilir.
+4. Mehmet, Sahil kutusunda adını aratır, mektubu okur ve yanıtlar. Yanıt bir sonraki kuryeyle geri gider.
+
+İsteğe bağlıdır: kurana kadar kutuda hiçbir şey değişmez (önce Internet-in-a-Box kurulu olmalı). Repoyu güncelledikten sonra aynı komutu tekrar çalıştır.
+
+```bash
+sudo ./scripts/posta.sh kur "Cumhuriyet Mahallesi"   # kur ya da güncelle; ad mektuplarda görünür
+sudo ./scripts/posta.sh liste            # mektupları göster; "liste ayse" ada göre arar
+sudo ./scripts/posta.sh sil <kimlik>     # bir mektubu sil ve bu kutuda engelle
+sudo ./scripts/posta.sh temizle          # bütün mektupları sil ve engelle
+sudo ./scripts/posta.sh kapat            # kapat ("ac" yeniden açar)
+sudo ./scripts/posta.sh kaldir           # kaldır; kayıtlı mektuplar durur
+```
+
+Güvenmeden önce sınırlarını bil:
+
+- **Mektuplar açık kartpostaldır.** Bir kutuya bağlanan ya da mektubu taşıyan herkes okuyabilir. Kimlik numarası, telefon numarası ya da açık adres yazma.
+- **Kimsenin kimliği doğrulanmaz.** Herkes istediği adla yazabilir.
+- **Teslim garantisi yoktur.** Mektup ancak bir telefon taşırsa yol alır ve yazıldıktan 30 gün sonra silinir. Acil durumlar için kullanma.
+- **Mektupların yol alması için en az iki kutu gerekir.** Tek kutuda ise yerel bir mektup kutusu olarak çalışır.
+- **Kurye ana sayfayı normal bir tarayıcıda açmalıdır.** Wi-Fi giriş penceresi (captive portal) ve gizli sekme mektup saklayamaz. iPhone'da Safari, tarayıcı 7 gün kullanılıp bu sürede hiçbir kutu sayfası açılmazsa mektupları silebilir.
+- **Kutunun cihaz adı `box` kalmalıdır**, adresi de `box.lan`.
+- İpucu: komşu kutulara aynı Wi-Fi adını ve şifresini verirsen telefonlar kendiliğinden bağlanır.
+
 ### Repo yapısı
 
 ```
@@ -286,10 +357,13 @@ scripts/install-homepage.sh  özel ana sayfayı kurar
 scripts/status.sh            sağlık kontrolü: disk, servisler, hotspot, içerik, güç
 scripts/verify-content.sh    çevrimdışı ZIM sağlama kontrolü
 scripts/disk-health.sh       disk ve güç sağlığı denetimi (saglik/: systemd zamanlayıcısı)
+scripts/posta.sh             Ayaklı Posta'yı kurar ve yönetir (posta/: servis ve nginx ayarı)
+tests/                       Ayaklı Posta birim testleri
 config/iiab-overrides.yml    Internet-in-a-Box ayarları
 config/content.conf          indirilecek içerik listesi
 www/home/index.html          ana sayfa
 www/home/acil.html           acil durum sayfası (AFAD ve EPA kaynaklı)
+www/home/posta.html          Ayaklı Posta sayfası (posta.js: telefondaki mektuplar)
 ```
 
 ### Sorun giderme
