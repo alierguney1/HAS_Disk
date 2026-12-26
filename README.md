@@ -250,3 +250,14 @@ www/home/acil.html           TR acil durum sayfası (AFAD, EPA)
 ### Lisans
 
 Betikler ve ana sayfa: [MIT Lisansı](LICENSE). IIAB, Kiwix ve indirilen içerikler (Wikipedia, OpenStreetMap vb.) kendi lisanslarına tabidir; proje IIAB veya Kiwix ile bağlantılı değildir.
+
+## Nace Drex içerik ön triyajı (isteğe bağlı) / Optional content pre-triage
+
+`scripts/nace_content_triage.py` reads `config/content.conf` (active and commented candidate lines) and asks Nace Drex Max v2.5: `offline_arsive_uygun_mu`, `kategori` and `oncelik` (`yuksek/orta/dusuk/alma`). It is an online preparation helper only; it never changes `download-content.sh` or anything on the Pi. Only the Kiwix folder/file name and the comment note are sent. The API key is read from `NACE_API_KEY` only and never stored.
+
+```bash
+python3 scripts/nace_content_triage.py --dry-run                # no API call
+export NACE_API_KEY="nace_sk_..." && python3 scripts/nace_content_triage.py
+python3 scripts/nace_content_triage.py --sadece-adaylar --limit 4
+python3 -m pytest tests/test_nace_content_triage.py -q          # offline tests
+```
